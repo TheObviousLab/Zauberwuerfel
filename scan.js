@@ -336,7 +336,8 @@ const Scanner=(()=>{
      robot('Mitte '+names[scheme[f]]+' · '+(shown?'Vergleiche die Farben':'Eine Vierteldrehung'),shown?'Mach den Zug nach. Sieht dein Würfel so aus?':words)+
      actions(shown?btn('nextStep','primary','check',idx+1===count?'Ja, fertig!':'Passt, weiter'):btn('play','primary','play','Zug zeigen'),
       btn('backStep','','undo',shown?'Vorher':'Zurück',!shown&&!idx)+(shown?btn('again','','reset','Noch mal'):btn('check','','cube','Alle Seiten'))))+
-     btn('rescan','learnTip','camera','Würfel neu zeigen');
+     (count?'<div class="pictureLinks">'+button('pictures','','pictures','Bildanleitung')+btn('rescan','','camera','Neu zeigen')+'</div>':
+      btn('rescan','learnTip','camera','Würfel neu zeigen'));
  }
  async function move(action){
   if(anim||!validPlan)return;
@@ -425,6 +426,10 @@ const Scanner=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
  window.addEventListener('pagehide',interrupt);
  window.addEventListener('hashchange',()=>{if(location.hash==='#kamera')enter();else leave()});
- return {enter,leave,help,home,render:renderScan,action,readText};
+ function sheetData(){
+  if(!active()||phase!=='guide'||!plan.length)return null;
+  return {sheet:Diagrams.personal(initial,plan,scheme,example),at:idx};
+ }
+ return {enter,leave,help,home,render:renderScan,action,readText,sheetData};
 })();
 if(location.hash==='#kamera')Scanner.enter();

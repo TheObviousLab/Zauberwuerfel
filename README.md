@@ -6,6 +6,12 @@ In acht Etappen lernen Kinder, einen 3×3-Zauberwürfel zu lösen. „Ziel“ ze
 
 Die Seite läuft direkt im Browser. Der Lernfortschritt wird auf dem Gerät gespeichert. Die Vorlesefunktion nutzt die deutsche Sprachsynthese des Geräts.
 
+## [Bildanleitung](https://theobviouslab.github.io/Zauberwuerfel/#bilder)
+
+Öffne in einer Stufe „Bildanleitung“, um alle Züge nebeneinander zu sehen. Jedes Bild zeigt die Stellung vor dem Zug. Tippe auf einen Zug für den Vergleich davor und danach. Bei einem blauen Rahmen schaust du von hinten auf Blau, Gelb bleibt oben. Bei 2× drehst du zweimal in Pfeilrichtung.
+
+[Alexanders-Bildanleitung.pdf](https://theobviouslab.github.io/Zauberwuerfel/Alexanders-Bildanleitung.pdf) enthält eine Übersicht der zwölf Grundzüge und zehn Beispiele zu den acht Stufen. Die Beispiele für die weißen Ecken und die mittlere Ebene gibt es in zwei Varianten. Jedes Beispiel lässt sich auch einzeln als A4-Blatt herunterladen. Für andere Startstellungen hilft „Mein Würfel“ mit einer eigenen Zugfolge und einem eigenen PDF. Dieses PDF wird lokal erzeugt. Speichere es vor dem Neuladen der Seite.
+
 ## [Mein Würfel](https://theobviouslab.github.io/Zauberwuerfel/#kamera)
 
 1. Eine Kamera starten, ein Video öffnen oder die Farben von Hand eintragen. Das Bild sollte gut beleuchtet sein. Finger weg von den Feldern. Einfarbige Seiten mit „Bild übernehmen“ bestätigen.
@@ -25,5 +31,6 @@ Die statische Seite liegt im Stammverzeichnis. Zum lokalen Testen reicht ein ein
 - `node colors-test.js` prüft synthetische Bildausschnitte bei verschiedenen Lichtbedingungen.
 - `node face-map-test.js` prüft Seitenorientierung und Farbfehler.
 - `node solver-test.js` prüft die Lösungszüge und mechanisch unmögliche Würfel.
+- `node bilder-test.js` prüft die Zwischenstände, alle Pfeilrichtungen und die Druckvorlagen. Mit `node bilder-test.js --pdf` wird anschließend die A4-Anleitung neu erzeugt.
 
 Schriftart Nunito – siehe [OFL.txt](OFL.txt).

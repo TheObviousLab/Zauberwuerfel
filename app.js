@@ -1,5 +1,7 @@
 const $=q=>document.querySelector(q);
 const symbols={
+ pictures:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
  camera:'<path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
  film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
  paint:'<path d="M20 3C14 6 9 12 9 14l2 2c2 0 8-7 10-12Z"/><path d="M11 16c1 5-6 6-9 4 3-1 1-8 7-6Z"/>',
@@ -166,7 +168,8 @@ function render(){
      body+=robot('Schritt '+(step+1)+' von '+moves().length+grouping,greeting+currentText());
      action=button('show','primary','play','Zug zeigen')+'<div class="sub">'+button('prev','','undo','Zurück',step===0)+button('practice','','hand','Selbst üben')+'</div>';
    }
-   lesson.innerHTML=top+body+'<div class="actions">'+action+'</div>'+button('real','learnTip','cube','Tipps für deinen Würfel');
+   lesson.innerHTML=top+body+'<div class="actions">'+action+'</div>'+
+    '<div class="pictureLinks">'+button('pictures','','pictures','Bildanleitung')+button('real','','bulb','Tipps')+'</div>';
    path.innerHTML=pathHTML();
  }
  if(focus)lesson.querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
@@ -333,7 +336,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 for(const event of ['pointerup','lostpointercapture','pointercancel'])canvas.addEventListener(event,e=>{if(pointer?.id===e.pointerId)pointer=null});
 document.addEventListener('keydown',e=>{
- if(dialog.open||anim)return;
+ if(document.querySelector('dialog[open]')||anim)return;
  if(e.key==='Escape'&&$('#playarea').classList.contains('full')){enlarge();return}
  if(e.target!==canvas)return;
  if(e.code==='Space'){e.preventDefault();lookAt(standard);return}
