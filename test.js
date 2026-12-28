@@ -41,4 +41,5 @@ for(let n=0;n<100;n++){
  const state=run(solved(),scramble);
  assert(matches(run(state,reverse(scramble))));
 }
-console.log('All',courses.flat().length,'steps and 100 reversible shuffles verified.');
+console.log('Alle',courses.flat().length,'Züge und 100 zufällige Mischungen geprüft.');
+

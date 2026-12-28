@@ -60,14 +60,18 @@ function silence(){
 }
 function readOut(b){
  if(speech){silence();return}
- let text=dialog.open?$('#contents .readable').innerText:lesson.querySelector('h1').innerText+'. '+lesson.querySelector('.intro,.playIntro').innerText+' '+(lesson.querySelector('.instruction')?.innerText||'');
+ let text=dialog.open?$('#contents .readable').innerText:lesson.querySelector('h1').innerText.replace(/([^.!?])$/,'$1.')+' '+lesson.querySelector('.intro,.playIntro').innerText+' '+(lesson.querySelector('.instruction')?.innerText||'');
  if(!dialog.open&&step>0&&!complete()&&!targetState&&!practice)text=currentText();
  const unavailable=()=>{silence();if(dialog.open)b.textContent='Keine Stimme verfügbar';else toast('Bitte aktiviere eine deutsche Vorlesestimme auf deinem Gerät.',3800)};
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){unavailable();return}
  if(!data.sound){data.sound=true;save();updateSound()}
  try{
- const s=speech=new SpeechSynthesisUtterance(text);let v=speechSynthesis.getVoices();s.voice=v.find(v=>v.lang==='de-AT')||v.find(v=>v.lang.startsWith('de'))||null;
- s.lang=s.voice?.lang||'de-DE';s.rate=.88;s.pitch=1.04;s.onend=()=>{if(speech===s)silence()};s.onerror=()=>{if(speech===s)unavailable()};
+ const s=speech=new SpeechSynthesisUtterance(text);const voices=speechSynthesis.getVoices();
+ const german=voices.filter(v=>/^de([-_]|$)/i.test(v.lang));
+ const voice=german.find(v=>/^de[-_]AT$/i.test(v.lang))||german.find(v=>/^de[-_]DE$/i.test(v.lang))||german[0];
+ if(voices.length&&!voice){unavailable();return}
+ if(voice)s.voice=voice;
+ s.lang=voice?.lang.replace('_','-')||'de-AT';s.rate=.88;s.pitch=1.04;s.onend=()=>{if(speech===s)silence()};s.onerror=()=>{if(speech===s)unavailable()};
  b.innerHTML=icon('stop')+'Stopp';speechSynthesis.speak(s);
  }catch{unavailable()}
 }
@@ -90,9 +94,9 @@ function button(act,cl,ic,txt,disabled=false,title=''){
 const readBtn=()=>button('read','listen','volume','Vorlesen');
 const robot=(caption,words)=>'<div class="hintBox"><img src="kubi.webp" alt="Kubi"><div class="bubble" aria-live="polite"><span class="stepNum">'+caption+'</span><span class="instruction">'+words+'</span></div></div>';
 function pathHTML(){
- return '<div class="pathHeading"><h2>'+icon('path')+'Dein Lernweg</h2><span>'+data.stars.length+' von 8 geschafft</span></div><div class="levels">'+lessons.map((l,i)=>{
+ return '<div class="pathHeading"><h2>'+icon('path')+'Alexanders Lernweg</h2><span>'+data.stars.length+' von 8 geschafft</span></div><div class="levels">'+lessons.map((l,i)=>{
    let won=data.stars.includes(i);
-   return '<button data-id="'+i+'" class="level '+(won?'won':'')+'"'+(i===level?' aria-current="step"':'')+' aria-label="Level '+(i+1)+' · '+l.title+(won?', geschafft':'')+'"><span class="disc">'+(i+1)+(won?'<img alt="" src="star.svg">':'')+'</span><span class="lvlname">'+l.name+'</span></button>';
+   return '<button data-id="'+i+'" class="level '+(won?'won':'')+'"'+(i===level?' aria-current="step"':'')+' aria-label="Stufe '+(i+1)+' · '+l.title+(won?', geschafft':'')+'"><span class="disc">'+(i+1)+(won?'<img alt="" src="star.svg">':'')+'</span><span class="lvlname">'+l.name+'</span></button>';
  }).join('')+'</div>';
 }
 const pairs=[
@@ -131,11 +135,11 @@ function render(){
  $('#drag span').textContent=targetState?'Dein Ziel · Zum Anschauen ziehen':free||practice&&!end?'Wischen zum Drehen':'Zum Anschauen ziehen';
  hint=free||end||(practice&&!showTip)?null:nextMove();
  if(free){
-   lesson.innerHTML='<div class="lessonTop"><span class="tag">'+icon('game')+'Freies Spiel</span><strong class="stats">'+turns.length+' '+(turns.length===1?'Zug':'Züge')+'</strong></div><h1>'+(turns.length&&matches(state)?'Würfel gelöst!':'Probier dich aus!')+'</h1><p class="playIntro">Wisch über eine äußere Reihe oder nutze die Tasten. Zieh neben dem Würfel, um ihn anzuschauen.</p>'+turnKeys()+
+   lesson.innerHTML='<div class="lessonTop"><span class="tag">'+icon('game')+'Freies Spiel</span><strong class="stats">'+turns.length+' '+(turns.length===1?'Zug':'Züge')+'</strong></div><h1>'+(turns.length&&matches(state)?'Geschafft, Alexander!':'Los geht’s, Alexander!')+'</h1><p class="playIntro">Wisch über eine äußere Reihe oder nutze die Tasten. Zieh neben dem Würfel, um ihn anzuschauen.</p>'+turnKeys()+
    '<div class="actions">'+button('mix','primary','mix','Mischen')+'<div class="sub">'+button('undo','','undo','Zurück',!turns.length)+button('solve','','reset','Neu starten')+'</div></div>';
  }else{
-   const next=level===7?data.stars.length===8?'Meine Sterne':'Weiter üben':'Nächstes Level';
-   let top='<div class="lessonTop"><span class="tag">'+icon(practice?'hand':'flag')+'Level '+(level+1)+(practice?' · Üben':'')+'</span>'+readBtn()+'</div>';
+   const next=level===7?data.stars.length===8?'Meine Sterne':'Weiter üben':'Nächste Stufe';
+   let top='<div class="lessonTop"><span class="tag">'+icon(practice?'hand':'flag')+'Stufe '+(level+1)+(practice?' · Üben':'')+'</span>'+readBtn()+'</div>';
    let body='<h1>'+l.title+'</h1><p class="intro">'+l.intro+'</p>';
    let action='';
    if(targetState){
@@ -143,8 +147,8 @@ function render(){
      body+=robot('Dein Ziel','Zieh am Würfel und schau dir auch die anderen Seiten an.');
      action=button('backGoal','primary','book','Zurück zur Aufgabe');
    }else if(end){
-    body='<h1>'+(practice?'Stern verdient!':'Gut gemacht!')+'</h1><p class="intro">'+(practice?(level===7?'Du hast den ganzen Zauberwürfel gelöst!':'Du kannst diese Zugfolge jetzt selbst.'):'Jetzt bist du dran! Schaffst du die Züge selbst, bekommst du einen Stern.')+'</p>';
-    body+=robot('Level '+(level+1)+' geschafft',level===7?'Alle sechs Seiten haben eine Farbe!':l.tip);
+    body='<h1>'+(practice?'Stern verdient!':'Gut gemacht, Alexander!')+'</h1><p class="intro">'+(practice?(level===7?'Alexander, du hast den ganzen Zauberwürfel gelöst!':'Klasse, Alexander! Du kannst diese Züge jetzt selbst.'):'Jetzt bist du dran! Schaffst du die Züge selbst, bekommst du einen Stern.')+'</p>';
+    body+=robot('Stufe '+(level+1)+' geschafft',level===7?'Jetzt hat jede Seite nur noch eine Farbe!':l.tip);
     action=button(practice?'next':'practice','primary',practice?'check':'hand',practice?next:'Selbst üben')+
       '<div class="sub">'+button('demo','','reset','Noch mal zeigen')+button(practice?'practice':'next','',practice?'hand':'check',practice?'Noch mal üben':next)+'</div>';
    }else if(practice){
@@ -152,7 +156,8 @@ function render(){
      action=button('keys','primary','hand','Drehtasten')+'<div class="sub">'+button('demo','','book','Zum Lernen')+button('tip','','bulb',showTip?'Tipp aus':'Tipp')+'</div>';
    }else{
      const grouping=level===7&&step!==8&&step!==25?' · Runde '+(1+Math.floor((step>8?step-9:step)/4))+(step<8?' von 2':' von 4'):'';
-     body+=robot('Schritt '+(step+1)+' von '+moves().length+grouping,currentText());
+     const greeting=level===0&&step===0?'Hallo, Alexander! ':level===7&&step===0?'Fast geschafft, Alexander! ':'';
+     body+=robot('Schritt '+(step+1)+' von '+moves().length+grouping,greeting+currentText());
      action=button('show','primary','play','Zug zeigen')+'<div class="sub">'+button('prev','','undo','Zurück',step===0)+button('practice','','hand','Selbst üben')+'</div>';
    }
    lesson.innerHTML=top+body+'<div class="actions">'+action+'</div>'+button('real','learnTip','cube','Tipps für deinen Würfel');
@@ -238,10 +243,10 @@ function realGuide(){
  modal(l.title,'<p><strong>Kubis Tipp</strong> · '+l.tip+'</p><ol>'+l.real.map(r=>'<li>'+r+'</li>').join('')+'</ol><p>Die Farben können bei dir anders stehen. Nutze die Farbfelder in der Mitte als Wegweiser.</p>');
 }
 function showStars(){
- modal('Deine Sterne','<div class="scores">'+lessons.map((_,i)=>'<img src="star.svg" alt="" class="'+(data.stars.includes(i)?'':'dim')+'">').join('')+'</div><p><strong>'+data.stars.length+' von 8 Sternen</strong></p><p>'+(data.stars.length===8?'Du hast alle Übungen geschafft!':'Für jedes Level, das du bei „Selbst üben“ schaffst, bekommst du einen Stern. Tipps sind erlaubt.')+'</p><p>Deine Sterne bleiben in diesem Browser gespeichert.</p>'+button('missing','primary','hand',data.stars.length===8?'Noch mal üben':'Übung starten'),false);
+ modal('Alexanders Sterne','<div class="scores">'+lessons.map((_,i)=>'<img src="star.svg" alt="" class="'+(data.stars.includes(i)?'':'dim')+'">').join('')+'</div><p><strong>'+data.stars.length+' von 8 Sternen</strong></p><p>'+(data.stars.length===8?'Alle acht Sterne gehören dir, Alexander!':'Für jede Stufe, die du bei „Selbst üben“ schaffst, bekommst du einen Stern. Tipps sind erlaubt.')+'</p><p>Deine Sterne bleiben hier auf diesem Gerät gespeichert.</p>'+button('missing','primary','hand',data.stars.length===8?'Noch mal üben':'Übung starten'),false);
 }
 function help(){
- modal('So geht’s mit Kubi','<p><strong>Lernen</strong> · Mit „Ziel“ siehst du, wie der Würfel am Ende aussehen soll. Tippe auf „Zug zeigen“. Der Pfeil zeigt, in welche Richtung du drehen sollst. Jeder Tipp zeigt einen Schritt. Du kannst im Lernweg jedes Level wählen.</p><p><strong>Selbst üben</strong> · Mach die Beispielzüge nach. Wisch über eine äußere Reihe oder öffne die Drehtasten. Bei einer halben Runde reicht ein Wisch. Für ein fertiges Level bekommst du einen Stern.</p><p><strong>Ansicht</strong> · Zieh neben dem Würfel, um ihn von allen Seiten anzuschauen. Mit der runden Taste neben dem Vergrößern kommst du zurück. Gelb ist oben und Grün vorne.</p><p><strong>Dein Würfel</strong> · Unter jedem Level findest du Tipps, auch wenn dein Würfel anders aussieht. Eine Kante hat zwei Farben, eine Ecke drei. Die Mitte jeder Seite zeigt ihre Zielfarbe.</p><p><strong>Freies Spiel</strong> · Misch den Würfel und probiere eigene Lösungen. Vorne, hinten, links und rechts richten sich nach den farbigen Mitten auf den Tasten. Schau beim Drehen immer direkt auf die genannte Seite.</p>');
+ modal('So geht’s mit Kubi','<p><strong>Lernen</strong> · Mit „Ziel“ siehst du, wie der Würfel am Ende aussehen soll. Tippe auf „Zug zeigen“. Der Pfeil zeigt, in welche Richtung du drehen sollst. Mit jedem Antippen siehst du einen Zug. Du kannst jede Stufe einzeln auswählen.</p><p><strong>Selbst üben</strong> · Mach die Beispielzüge nach. Wisch über eine äußere Reihe oder öffne die Drehtasten. Bei einer halben Runde reicht ein Wisch. Für jede geschaffte Stufe bekommst du einen Stern.</p><p><strong>Ansicht</strong> · Zieh neben dem Würfel, um ihn von allen Seiten anzuschauen. Mit der runden Taste neben dem Vergrößern kommst du zurück. Gelb ist oben und Grün vorne.</p><p><strong>Dein Würfel</strong> · Bei jeder Stufe findest du Tipps, auch wenn dein Würfel anders aussieht. Eine Kante hat zwei Farben, eine Ecke drei. Die Mitte jeder Seite zeigt ihre Zielfarbe.</p><p><strong>Freies Spiel</strong> · Misch den Würfel und probiere eigene Lösungen. Vorne, hinten, links und rechts richten sich nach den farbigen Mitten auf den Tasten. Schau beim Drehen immer direkt auf die genannte Seite.</p>');
 }
 function enlarge(){
  let active=$('#playarea').classList.toggle('full');
@@ -286,7 +291,7 @@ document.addEventListener('click',e=>{
    case 'practice':begin(level,true);break;
    case 'next':if(level===7&&data.stars.length===8)showStars();else navigate(level===7?lessons.findIndex((l,i)=>!data.stars.includes(i)):level+1);break;
    case 'tip':showTip=!showTip;render();if(showTip)lookAt(focusFor(nextMove()));break;
-   case 'keys':modal('Drehtasten','<p>Finde die passende Mitte. Die Tasten zeigen die Drehrichtung.</p>'+turnKeys()+(showTip?'<p>'+currentText()+'</p>':''),false);break;
+   case 'keys':modal('Drehtasten','<p>Such die passende Farbe in der Mitte. Die Pfeile zeigen, wie du drehen kannst.</p>'+turnKeys()+(showTip?'<p>'+currentText()+'</p>':''),false);break;
    case 'real':realGuide();break;
    case 'missing':dialog.close();navigate(Math.max(lessons.findIndex((l,i)=>!data.stars.includes(i)),0),true);break;
    case 'solve':case 'undo':case 'mix':freeCommand(a);break;

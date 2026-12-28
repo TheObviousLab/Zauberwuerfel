@@ -176,3 +176,13 @@ button.goal[aria-pressed=true]:hover{background:#5b32c7}
 @media(min-width:741px) and (max-width:950px){
 .stage .space{background-size:100% 100%}
 }
+
+.pathHeading{gap:6px;flex-wrap:wrap}
+.pathHeading span{margin-left:auto}
+@media(max-width:425px){
+ .pathHeading h2{font-size:1.04rem;gap:4px}
+ .pathHeading span{font-size:.875rem}
+ .pathHeading{padding-inline:3px}
+ .lesson h1{font-size:clamp(1.45rem,6.35vw,1.8rem)}
+}
+@media(max-width:365px){.pathHeading h2 i{display:none}}
