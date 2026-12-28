@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5ff">
+  <title>Würfelhelden · Zauberwürfel lernen</title>
+  <meta name="description" content="Lerne mit Kubi, wie du deinen 3×3-Zauberwürfel löst. Dreh den Würfel, lass dir jeden Zug zeigen und probier es selbst.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="Nunito_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="draw.js"></script>
+  <script defer src="lessons.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="wordmark"><img src="icon.svg" alt="" width="50" height="52"><span>Würfel<span>helden</span></span></div>
+  <nav aria-label="Spielart">
+    <button id="learn" aria-pressed="true"><i data-i="book"></i>Lernen</button>
+    <button id="free" aria-pressed="false"><i data-i="game"></i>Freies Spiel</button>
+  </nav>
+  <div class="toptools">
+    <button class="stars" id="stars" title="Meine Sterne"><img src="star.svg" alt="Sterne"><span id="score">0</span></button>
+    <button id="sound" class="circle" aria-label="Ton ausschalten"><i data-i="volume"></i></button>
+    <button id="help" class="circle" aria-label="Hilfe" title="Hilfe"><i data-i="question"></i></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="playarea" id="playarea">
+    <section class="stage" id="stage" aria-label="3D-Zauberwürfel">
+      <div class="space"></div><div class="floor"></div>
+      <canvas id="cube" tabindex="0" aria-label="Drehbarer Zauberwürfel. Ziehe zum Anschauen. Pfeiltasten zum Ansehen, Leertaste für die Ausgangsansicht."></canvas>
+      <button class="goal" id="goal" aria-pressed="false" title="Ziel ansehen"><i data-i="target"></i><span>Ziel</span></button>
+      <div class="stageTools">
+        <button id="home" class="circle" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen"><i data-i="orbit"></i></button>
+        <button id="big" class="circle" aria-label="Vergrößern" title="Vergrößern"><i data-i="expand"></i></button>
+      </div>
+      <div id="drag" class="drag"><i data-i="hand"></i><span>Zum Anschauen ziehen</span></div>
+      <div id="feedback" role="status" hidden></div>
+    </section>
+    <section class="lesson" id="lesson" aria-label="Deine Aufgabe"></section>
+  </div>
+  <section id="path" class="path" aria-label="Dein Lernweg"></section>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"><div id="contents"></div></dialog>
+<div id="confetti" aria-hidden="true"></div>
+</body>
+</html>

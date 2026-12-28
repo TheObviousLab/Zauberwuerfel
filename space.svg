@@ -1,0 +1,44 @@
+<svg viewBox="0 0 720 550" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+<defs>
+<linearGradient id="planet" x1=".3" y1=".1" x2=".72" y2="1">
+ <stop stop-color="#ffda91"/><stop offset=".4" stop-color="#ffa486"/><stop offset=".76" stop-color="#fb8397"/><stop offset="1" stop-color="#e66ca5"/></linearGradient>
+<linearGradient id="ring" x2=".6" y2="1"><stop stop-color="#ffa2b8"/><stop offset="1" stop-color="#ffdb92"/></linearGradient>
+<radialGradient id="moon" cx=".28" cy=".2" r=".88"><stop stop-color="#c5baff"/><stop offset=".47" stop-color="#aa96ff"/><stop offset="1" stop-color="#8973ee"/></radialGradient>
+<linearGradient id="cloud" x2="0" y2="1"><stop stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="#eae6ff" stop-opacity=".5"/></linearGradient>
+<path id="spark" d="M0 -15 Q2.5 -3 4 -3 L12 0 Q4 2 3 4 L0 15 Q-2 4 -4 3 L-12 0 Q-4 -2 -3 -4Z" stroke-linejoin="round" stroke-width="2" stroke="currentColor" fill="currentColor"/>
+<circle id="dot" r="2.8" fill="#fff"/>
+</defs>
+<g color="#fff">
+<use href="#spark" transform="translate(220 62) scale(.8)"/>
+<use href="#spark" transform="translate(53 253) scale(1.05)"/>
+<use href="#spark" transform="translate(651 304) scale(.6)"/>
+<use href="#spark" transform="translate(556 420) scale(.8)"/>
+<use href="#spark" transform="translate(567 137) scale(.5)"/>
+<use href="#spark" transform="translate(151 379) scale(.6)"/>
+<use href="#spark" transform="translate(502 42) scale(.46)"/>
+<use href="#spark" transform="translate(110 311) scale(.55)"/>
+</g>
+<g color="#ffd453">
+<use href="#spark" transform="translate(595 156) scale(1.12)"/>
+<use href="#spark" transform="translate(130 348) scale(.95)"/>
+<use href="#spark" transform="translate(151 327) scale(.44)"/>
+</g>
+<g opacity=".95">
+<use href="#dot" x="76" y="46"/><use href="#dot" x="153" y="81"/><use href="#dot" x="111" y="217"/><use href="#dot" x="183" y="147"/><use href="#dot" x="64" y="312"/><use href="#dot" x="605" y="264"/><use href="#dot" x="521" y="92"/><use href="#dot" x="670" y="194"/><use href="#dot" x="298" y="33"/><use href="#dot" x="455" y="59"/><use href="#dot" x="550" y="318"/><use href="#dot" x="675" y="387"/><use href="#dot" x="195" y="415"/><use href="#dot" x="602" y="447"/>
+</g>
+<g transform="translate(99 129) rotate(-23)">
+<ellipse rx="55" ry="12.5" fill="none" stroke="#ffab98" stroke-width="6"/>
+<circle r="34" fill="url(#planet)"/>
+<path d="M-31 -14 Q-12 -4 32 -12 Q33 -8 34 -4 Q-16 4 -34 -6Z M-24 24 Q-10 29 24 24 Q20 29 13 31 Q0 35 -17 29Z" fill="#ffdc99" opacity=".42"/>
+<path d="M-17 -23q10 -7 18 -6" fill="none" stroke="#ffe8b7" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M-55 0C-55 17 55 17 55 0" fill="none" stroke="url(#ring)" stroke-width="7" stroke-linecap="round"/>
+<path d="M-53 0C-52 8 -34 9 -20 10" stroke="#ffedb9" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+<g transform="translate(628 362) rotate(23)"><circle r="27" fill="url(#moon)"/>
+<ellipse cx="9" cy="-10" rx="8" ry="6.8" fill="#8771e7" opacity=".4"/>
+<ellipse cx="-8" cy="8" rx="5" ry="5.6" fill="#9075e9" opacity=".6"/><circle cx="15" cy="5" r="3" fill="#8570e0" opacity=".5"/>
+</g>
+<path d="M0 390 Q51 384 68 426 Q112 400 148 446 Q188 436 216 469 Q286 465 315 517 H410 Q431 468 487 479 Q513 452 548 461 Q579 423 630 434 Q657 393 720 412V550H0Z" fill="url(#cloud)" opacity=".58"/>
+<path d="M0 445 Q34 406 79 468 Q125 457 143 490 Q186 470 224 524 Q248 516 276 550H0Z M720 438 Q690 419 653 465 Q609 447 580 493 Q525 475 491 523 Q450 514 427 550H720Z" fill="url(#cloud)"/>
+<path d="M0 491 Q41 470 71 512 Q124 490 153 550H0ZM720 508 Q684 476 638 516 Q594 500 565 550H720Z" fill="#fff" opacity=".65"/>
+</svg>
