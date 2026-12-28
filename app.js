@@ -1,5 +1,9 @@
 const $=q=>document.querySelector(q);
 const symbols={
+ camera:'<path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+ film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+ paint:'<path d="M20 3C14 6 9 12 9 14l2 2c2 0 8-7 10-12Z"/><path d="M11 16c1 5-6 6-9 4 3-1 1-8 7-6Z"/>',
+
  target:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
  book:'<path d="M12 6c-3-2-6-2.6-10-1v14c3.5-1.6 7-1 10 1 3-2 6.5-2.6 10-1V5c-4-1.6-7-1-10 1Zm0 0v14"/>',
  game:'<path d="M7 5h10c3 0 4 3 5.5 11 0 3-2.8 4.5-5 2l-2.3-2.5H8.8L6.5 18c-2.2 2.5-5 1-5-2C3 8 4 5 7 5Z"/><path d="M6 10.6h4M8 8.6v4M16 11.6h.01M18.5 9h.01"/>',
@@ -60,8 +64,8 @@ function silence(){
 }
 function readOut(b){
  if(speech){silence();return}
- let text=dialog.open?$('#contents .readable').innerText:lesson.querySelector('h1').innerText.replace(/([^.!?])$/,'$1.')+' '+lesson.querySelector('.intro,.playIntro').innerText+' '+(lesson.querySelector('.instruction')?.innerText||'');
- if(!dialog.open&&step>0&&!complete()&&!targetState&&!practice)text=currentText();
+ let text=mode==='scan'&&!dialog.open?Scanner.readText():dialog.open?$('#contents .readable').innerText:lesson.querySelector('h1').innerText.replace(/([^.!?])$/,'$1.')+' '+lesson.querySelector('.intro,.playIntro').innerText+' '+(lesson.querySelector('.instruction')?.innerText||'');
+ if(mode==='learn'&&!dialog.open&&step>0&&!complete()&&!targetState&&!practice)text=currentText();
  const unavailable=()=>{silence();if(dialog.open)b.textContent='Keine Stimme verfügbar';else toast('Bitte aktiviere eine deutsche Vorlesestimme auf deinem Gerät.',3800)};
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){unavailable();return}
  if(!data.sound){data.sound=true;save();updateSound()}
@@ -110,7 +114,7 @@ function turnKeys(){
  }).join('')+'</div>';
 }
 function targetView(){
- if(anim||mode==='free'||complete())return;
+ if(anim||mode!=='learn'||complete())return;
  ++viewJob;silence();toast('');
  if(!targetState){
    targetState=starts[level+1]||solved();
@@ -122,6 +126,8 @@ function targetView(){
  render();
 }
 function render(){
+ if(mode==='scan'){Scanner.render();return}
+ $('#realCube').setAttribute('aria-pressed','false');
  const free=mode==='free',end=complete(),l=lessons[level],count=data.stars.length;
  const focus=document.activeElement?.dataset.action;
  $('#learn').setAttribute('aria-pressed',!free);$('#free').setAttribute('aria-pressed',free);
@@ -168,6 +174,7 @@ function render(){
 }
 function begin(i,exercise=false){
  if(anim)return;
+ if(mode==='scan')Scanner.leave();
  silence();toast('');++viewJob;
  if(mode==='free')freeState=state;
  mode='learn';heldLesson=null;targetState=null;practice=exercise;step=0;showTip=false;level=i;data.index=i;save();
@@ -200,7 +207,7 @@ async function demonstrate(back=false){
  anim=false;render();
 }
 async function userTurn(m){
- if(anim||targetState||mode==='learn'&&(!practice||complete()))return;
+ if(anim||mode==='scan'||targetState||mode==='learn'&&(!practice||complete()))return;
  silence();toast('');anim=true;++viewJob;
  if(mode==='free'){
    await spin(m,300); turns.push(m);if(matches(state))celebrate();else ping(450);
@@ -246,7 +253,7 @@ function showStars(){
  modal('Alexanders Sterne','<div class="scores">'+lessons.map((_,i)=>'<img src="star.svg" alt="" class="'+(data.stars.includes(i)?'':'dim')+'">').join('')+'</div><p><strong>'+data.stars.length+' von 8 Sternen</strong></p><p>'+(data.stars.length===8?'Alle acht Sterne gehören dir, Alexander!':'Für jede Stufe, die du bei „Selbst üben“ schaffst, bekommst du einen Stern. Tipps sind erlaubt.')+'</p><p>Deine Sterne bleiben hier auf diesem Gerät gespeichert.</p>'+button('missing','primary','hand',data.stars.length===8?'Noch mal üben':'Übung starten'),false);
 }
 function help(){
- modal('So geht’s mit Kubi','<p><strong>Lernen</strong> · Mit „Ziel“ siehst du, wie der Würfel am Ende aussehen soll. Tippe auf „Zug zeigen“. Der Pfeil zeigt, in welche Richtung du drehen sollst. Mit jedem Antippen siehst du einen Zug. Du kannst jede Stufe einzeln auswählen.</p><p><strong>Selbst üben</strong> · Mach die Beispielzüge nach. Wisch über eine äußere Reihe oder öffne die Drehtasten. Bei einer halben Runde reicht ein Wisch. Für jede geschaffte Stufe bekommst du einen Stern.</p><p><strong>Ansicht</strong> · Zieh neben dem Würfel, um ihn von allen Seiten anzuschauen. Mit der runden Taste neben dem Vergrößern kommst du zurück. Gelb ist oben und Grün vorne.</p><p><strong>Dein Würfel</strong> · Bei jeder Stufe findest du Tipps, auch wenn dein Würfel anders aussieht. Eine Kante hat zwei Farben, eine Ecke drei. Die Mitte jeder Seite zeigt ihre Zielfarbe.</p><p><strong>Freies Spiel</strong> · Misch den Würfel und probiere eigene Lösungen. Vorne, hinten, links und rechts richten sich nach den farbigen Mitten auf den Tasten. Schau beim Drehen immer direkt auf die genannte Seite.</p>');
+ modal('So geht’s mit Kubi','<p><strong>Mein Würfel</strong> · Halte die sechs Seiten deines echten Würfels zur Kamera. Prüf die Farben. Dann zeige ich dir jeden Zug.</p><p><strong>Lernen</strong> · Mit „Ziel“ siehst du, wie der Würfel am Ende aussehen soll. Tippe auf „Zug zeigen“. Der Pfeil zeigt, in welche Richtung du drehen sollst. Mit jedem Antippen siehst du einen Zug. Du kannst jede Stufe einzeln auswählen.</p><p><strong>Selbst üben</strong> · Mach die Beispielzüge nach. Wisch über eine äußere Reihe oder öffne die Drehtasten. Bei einer halben Runde reicht ein Wisch. Für jede geschaffte Stufe bekommst du einen Stern.</p><p><strong>Ansicht</strong> · Zieh neben dem Würfel, um ihn von allen Seiten anzuschauen. Mit der runden Taste neben dem Vergrößern kommst du zurück. Gelb ist oben und Grün vorne.</p><p><strong>Dein Würfel</strong> · Bei jeder Stufe findest du Tipps, auch wenn dein Würfel anders aussieht. Eine Kante hat zwei Farben, eine Ecke drei. Die Mitte jeder Seite zeigt ihre Zielfarbe.</p><p><strong>Freies Spiel</strong> · Misch den Würfel und probiere eigene Lösungen. Vorne, hinten, links und rechts richten sich nach den farbigen Mitten auf den Tasten. Schau beim Drehen immer direkt auf die genannte Seite.</p>');
 }
 function enlarge(){
  let active=$('#playarea').classList.toggle('full');
@@ -264,6 +271,13 @@ document.addEventListener('click',e=>{
  if(b.id==='sound'){data.sound=!data.sound;silence();updateSound();save();ping();return}
  if(b.id==='big'){enlarge();return}
  if(anim)return;
+ if(b.id==='realCube'){if(mode!=='scan') Scanner.enter();return}
+ if(mode==='scan'){
+  if(b.id==='learn'||b.id==='free')Scanner.leave();
+  else if(b.id==='help'){Scanner.help();return}
+  else if(b.id==='home'){Scanner.home();return}
+  else if(a?.startsWith('scan-')){Scanner.action(a.slice(5));return}
+ }
  if(b.id==='help'){help();return}
  if(b.id==='stars'){showStars();return}
  if(b.id==='goal'||a==='backGoal'){targetView();return}
@@ -303,7 +317,7 @@ let pointer=null;
 canvas.addEventListener('pointerdown',e=>{
  if(anim||pointer||e.button!==0)return;
  ++viewJob;const {left,top}=canvas.getBoundingClientRect();
- const face=mode==='free'||!targetState&&practice&&!complete()?hit(e.clientX-left,e.clientY-top):null;
+ const face=mode==='free'||mode==='learn'&&!targetState&&practice&&!complete()?hit(e.clientX-left,e.clientY-top):null;
  pointer={x:e.clientX,y:e.clientY,id:e.pointerId,face};
  canvas.setPointerCapture(e.pointerId);
 });

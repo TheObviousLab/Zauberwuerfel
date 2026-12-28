@@ -8,18 +8,24 @@
   <meta name="description" content="Lerne mit Kubi, wie du deinen 3×3-Zauberwürfel löst. Dreh den Würfel, lass dir jeden Zug zeigen und probier es selbst.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="Nunito_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="model.js"></script>
   <script defer src="draw.js"></script>
   <script defer src="lessons.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="scan.css?v=3">
+  <script defer src="colors.js?v=3"></script>
+  <script defer src="face-map.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
+  <script defer src="capture.js?v=3"></script>
+  <script defer src="scan.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap bar">
   <div class="wordmark"><img src="icon.svg" alt="" width="50" height="52"><span>Würfel<span>helden</span></span></div>
   <nav aria-label="Spielart">
     <button id="learn" aria-pressed="true"><i data-i="book"></i>Lernen</button>
-    <button id="free" aria-pressed="false"><i data-i="game"></i>Freies Spiel</button>
+    <button id="free" aria-pressed="false"><i data-i="game"></i><span class="longNav">Freies Spiel</span><span class="shortNav">Spielen</span></button>
+    <button id="realCube" aria-pressed="false"><i data-i="camera"></i>Mein Würfel</button>
   </nav>
   <div class="toptools">
     <button class="stars" id="stars" title="Meine Sterne"><img src="star.svg" alt="Sterne"><span id="score">0</span></button>
@@ -38,6 +44,7 @@
         <button id="big" class="circle" aria-label="Vergrößern" title="Vergrößern"><i data-i="expand"></i></button>
       </div>
       <div id="drag" class="drag"><i data-i="hand"></i><span>Zum Anschauen ziehen</span></div>
+      <section id="scanner" aria-label="Würfel erfassen" hidden></section>
       <div id="feedback" role="status" hidden></div>
     </section>
     <section class="lesson" id="lesson" aria-label="Deine Aufgabe"></section>
